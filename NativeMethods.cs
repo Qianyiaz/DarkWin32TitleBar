@@ -21,7 +21,6 @@ public static partial class NativeMethods
     private static partial bool DwmSetWindowAttribute(IntPtr hwnd, int attr,
         [MarshalAs(UnmanagedType.Bool)] ref bool attrValue, int attrSize);
 
-    [SuppressGCTransition]
     [LibraryImport("user32.dll")]
     private static partial void DefWindowProcW(IntPtr hWnd, uint msg, IntPtr wParam, IntPtr lParam);
 

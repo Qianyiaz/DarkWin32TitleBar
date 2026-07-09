@@ -1,5 +1,4 @@
-﻿using Microsoft.Win32;
-using Silk.NET.Maths;
+﻿using Silk.NET.Maths;
 using Silk.NET.OpenGLES;
 using Silk.NET.Windowing;
 using Silk.NET.Windowing.Glfw;
@@ -20,18 +19,7 @@ window.Load += () =>
     gl = window.CreateOpenGLES();
 
     if (OperatingSystem.IsWindowsVersionAtLeast(10, 0, 17763))
-    {
-#pragma warning disable CA1416
-        var hwnd = window.Native!.Win32!.Value.Hwnd;
-        NativeMethods.SyncWindowThemeMode(hwnd);
-
-        SystemEvents.UserPreferenceChanged += (_, e) =>
-        {
-            if (e.Category == UserPreferenceCategory.General)
-                NativeMethods.SyncWindowThemeMode(hwnd);
-        };
-#pragma warning restore CA1416
-    }
+        SystemThemeWatcher.Watch(window.Native!.Win32!.Value.Hwnd);
 };
 
 window.Render += _ =>

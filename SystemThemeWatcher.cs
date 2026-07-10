@@ -21,6 +21,8 @@ public static class SystemThemeWatcher
         NativeMethods.SetWindowSubclass(hwnd, SubclassProc, 0x1001, IntPtr.Zero);
     }
 
+    public static unsafe void Watch(void* hwnd) => Watch((IntPtr)hwnd);
+
     private static IntPtr SubclassProc(IntPtr hWnd, uint msg, IntPtr wParam, IntPtr lParam, uint uIdSubclass,
         IntPtr dwRefData)
     {

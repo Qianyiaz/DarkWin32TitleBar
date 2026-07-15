@@ -19,7 +19,7 @@ window.Load += () =>
     gl = window.CreateOpenGLES();
 
     if (OperatingSystem.IsWindowsVersionAtLeast(10, 0, 17763))
-        SystemThemeWatcher.Watch(window.Native!.Win32!.Value.Hwnd);
+        NativeMethods.SystemThemeWatcher.Watch(window.Native!.Win32!.Value.Hwnd);
 };
 
 window.Render += _ =>

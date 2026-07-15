@@ -37,17 +37,20 @@ public static partial class NativeMethods
     private static partial void FlushMenuThemes();
 
     [SuppressGCTransition]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    [LibraryImport("uxtheme.dll", EntryPoint = "#138")]
+    private static partial bool ShouldSystemUseDarkMode();
+
+    [SuppressGCTransition]
     [LibraryImport("comctl32.dll")]
-    internal static partial void SetWindowSubclass(IntPtr hWnd, SubclassProcDelegate pfnSubclass, uint uIdSubclass,
+    private static partial void SetWindowSubclass(IntPtr hWnd, SubclassProcDelegate pfnSubclass, uint uIdSubclass,
         IntPtr dwRefData);
 
     [LibraryImport("comctl32.dll")]
-    internal static partial IntPtr DefSubclassProc(IntPtr hWnd, uint uMsg, IntPtr wParam, IntPtr lParam);
+    private static partial IntPtr DefSubclassProc(IntPtr hWnd, uint uMsg, IntPtr wParam, IntPtr lParam);
 
     [UnmanagedFunctionPointer(CallingConvention.StdCall)]
-    internal delegate IntPtr SubclassProcDelegate(IntPtr hWnd, uint uMsg, IntPtr wParam, IntPtr lParam,
-        uint uIdSubclass,
-        IntPtr dwRefData);
+    private delegate IntPtr SubclassProcDelegate(IntPtr hWnd, uint uMsg, IntPtr wParam, IntPtr lParam);
 
     #endregion
 
@@ -64,9 +67,41 @@ public static partial class NativeMethods
         FlushMenuThemes();
 
         // Apply Dark Window Style Form (https://github.com/godotengine/godot/issues/65492#issuecomment-1347391733)
-        DefWindowProcW(hwnd, 0x0086, 0, IntPtr.Zero);
-        DefWindowProcW(hwnd, 0x0086, 1, IntPtr.Zero);
+        DefWindowProcW(hwnd, 0x0086, 0, 0);
+        DefWindowProcW(hwnd, 0x0086, 1, 0);
     }
 
     #endregion
+
+    [UnsupportedOSPlatform("windows")]
+    [SupportedOSPlatform("windows10.0.17763")]
+    public static class SystemThemeWatcher
+    {
+        public static bool IsDarkMode => ShouldSystemUseDarkMode();
+
+        public static void Watch(IntPtr hwnd)
+        {
+            if (hwnd == 0) throw new ArgumentNullException(nameof(hwnd));
+
+            SyncWindowThemeMode(hwnd, IsDarkMode);
+            SetWindowSubclass(hwnd, SubclassProc, 0x1001, 0);
+        }
+
+        private static bool _lastKnownDarkMode;
+
+        private static IntPtr SubclassProc(IntPtr hwnd, uint msg, IntPtr wParam, IntPtr lParam)
+        {
+            if (msg == 0x001A && Marshal.PtrToStringUni(lParam) == "ImmersiveColorSet")
+            {
+                var current = IsDarkMode;
+                if (current != _lastKnownDarkMode)
+                {
+                    _lastKnownDarkMode = current;
+                    SyncWindowThemeMode(hwnd, current);
+                }
+            }
+
+            return DefSubclassProc(hwnd, msg, wParam, lParam);
+        }
+    }
 }

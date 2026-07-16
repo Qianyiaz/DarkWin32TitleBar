@@ -1,5 +1,5 @@
 ﻿using Silk.NET.Maths;
-using Silk.NET.OpenGLES;
+using Silk.NET.OpenGL;
 using Silk.NET.Windowing;
 using Silk.NET.Windowing.Glfw;
 
@@ -13,10 +13,11 @@ var window = Window.Create(WindowOptions.Default with
     VSync = true
 });
 
+
 GL? gl = null;
 window.Load += () =>
 {
-    gl = window.CreateOpenGLES();
+    gl = window.CreateOpenGL();
 
     if (OperatingSystem.IsWindowsVersionAtLeast(10, 0, 17763))
         NativeMethods.SystemThemeWatcher.Watch(window.Native!.Win32!.Value.Hwnd);

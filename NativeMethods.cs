@@ -1,8 +1,6 @@
 ﻿using System.Runtime.InteropServices;
 using System.Runtime.Versioning;
 
-#pragma warning disable CA1416
-
 /// <summary>
 ///     Native methods for interacting with Windows APIs related to window theming and dark mode.
 ///     API support is limited to Windows 10 version 17763 and later.
@@ -39,7 +37,7 @@ public static partial class NativeMethods
     [SuppressGCTransition]
     [return: MarshalAs(UnmanagedType.Bool)]
     [LibraryImport("uxtheme.dll", EntryPoint = "#138")]
-    private static partial bool ShouldSystemUseDarkMode();
+    private static partial bool GetSystemIsUseDarkMode();
 
     [SuppressGCTransition]
     [LibraryImport("comctl32.dll")]
@@ -49,7 +47,6 @@ public static partial class NativeMethods
     [LibraryImport("comctl32.dll")]
     private static partial IntPtr DefSubclassProc(IntPtr hWnd, uint uMsg, IntPtr wParam, IntPtr lParam);
 
-    [UnmanagedFunctionPointer(CallingConvention.StdCall)]
     private delegate IntPtr SubclassProcDelegate(IntPtr hWnd, uint uMsg, IntPtr wParam, IntPtr lParam);
 
     #endregion
@@ -73,32 +70,25 @@ public static partial class NativeMethods
 
     #endregion
 
-    [UnsupportedOSPlatform("windows")]
-    [SupportedOSPlatform("windows10.0.17763")]
     public static class SystemThemeWatcher
     {
-        public static bool IsDarkMode => ShouldSystemUseDarkMode();
-
         public static void Watch(IntPtr hwnd)
         {
             if (hwnd == 0) throw new ArgumentNullException(nameof(hwnd));
 
-            SyncWindowThemeMode(hwnd, IsDarkMode);
+            SyncWindowThemeMode(hwnd, GetSystemIsUseDarkMode());
             SetWindowSubclass(hwnd, SubclassProc, 0x1001, 0);
         }
 
-        private static bool _lastKnownDarkMode;
+        private static bool _lastDarkMode;
 
         private static IntPtr SubclassProc(IntPtr hwnd, uint msg, IntPtr wParam, IntPtr lParam)
         {
             if (msg == 0x001A && Marshal.PtrToStringUni(lParam) == "ImmersiveColorSet")
             {
-                var current = IsDarkMode;
-                if (current != _lastKnownDarkMode)
-                {
-                    _lastKnownDarkMode = current;
-                    SyncWindowThemeMode(hwnd, current);
-                }
+                var current = GetSystemIsUseDarkMode();
+                if (current != _lastDarkMode)
+                    SyncWindowThemeMode(hwnd, _lastDarkMode = current);
             }
 
             return DefSubclassProc(hwnd, msg, wParam, lParam);

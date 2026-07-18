@@ -1,4 +1,5 @@
-﻿using System.Runtime.InteropServices;
+﻿using System.Runtime.CompilerServices;
+using System.Runtime.InteropServices;
 using System.Runtime.Versioning;
 
 /// <summary>
@@ -14,40 +15,49 @@ public static partial class NativeMethods
     #region Windows API Imports
 
     [SuppressGCTransition]
-    [LibraryImport("dwmapi.dll")]
     [return: MarshalAs(UnmanagedType.Bool)]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvStdcall)])]
+    [LibraryImport("dwmapi.dll", StringMarshalling = StringMarshalling.Utf16)]
     private static partial bool DwmSetWindowAttribute(IntPtr hwnd, int attr,
         [MarshalAs(UnmanagedType.Bool)] ref bool attrValue, int attrSize);
 
-    [LibraryImport("user32.dll")]
-    private static partial void DefWindowProcW(IntPtr hWnd, uint msg, IntPtr wParam, IntPtr lParam);
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvStdcall)])]
+    [LibraryImport("user32.dll", StringMarshalling = StringMarshalling.Utf16)]
+    private static partial void DefWindowProcW(IntPtr hwnd, uint msg, IntPtr wParam, IntPtr lParam);
 
     [SuppressGCTransition]
-    [LibraryImport("uxtheme.dll", EntryPoint = "#133")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvStdcall)])]
+    [LibraryImport("uxtheme.dll", StringMarshalling = StringMarshalling.Utf16, EntryPoint = "#133")]
     private static partial void AllowDarkModeForWindow(IntPtr hwnd, [MarshalAs(UnmanagedType.Bool)] bool allow);
 
     [SuppressGCTransition]
-    [LibraryImport("uxtheme.dll", EntryPoint = "#135")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvStdcall)])]
+    [LibraryImport("uxtheme.dll", StringMarshalling = StringMarshalling.Utf16, EntryPoint = "#135")]
     private static partial void SetPreferredAppMode(int appMode);
 
     [SuppressGCTransition]
-    [LibraryImport("uxtheme.dll", EntryPoint = "#136")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvStdcall)])]
+    [LibraryImport("uxtheme.dll", StringMarshalling = StringMarshalling.Utf16, EntryPoint = "#136")]
     private static partial void FlushMenuThemes();
 
     [SuppressGCTransition]
     [return: MarshalAs(UnmanagedType.Bool)]
-    [LibraryImport("uxtheme.dll", EntryPoint = "#138")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvStdcall)])]
+    [LibraryImport("uxtheme.dll", StringMarshalling = StringMarshalling.Utf16, EntryPoint = "#138")]
     private static partial bool GetSystemIsUseDarkMode();
 
     [SuppressGCTransition]
-    [LibraryImport("comctl32.dll")]
-    private static partial void SetWindowSubclass(IntPtr hWnd, SubclassProcDelegate pfnSubclass, uint uIdSubclass,
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvStdcall)])]
+    [LibraryImport("comctl32.dll", StringMarshalling = StringMarshalling.Utf16)]
+    private static partial void SetWindowSubclass(IntPtr hwnd, SubclassProcDelegate pfnSubclass, uint uIdSubclass,
         IntPtr dwRefData);
 
-    [LibraryImport("comctl32.dll")]
-    private static partial IntPtr DefSubclassProc(IntPtr hWnd, uint uMsg, IntPtr wParam, IntPtr lParam);
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvStdcall)])]
+    [LibraryImport("comctl32.dll", StringMarshalling = StringMarshalling.Utf16)]
+    private static partial IntPtr DefSubclassProc(IntPtr hwnd, uint uMsg, IntPtr wParam, IntPtr lParam);
 
-    private delegate IntPtr SubclassProcDelegate(IntPtr hWnd, uint uMsg, IntPtr wParam, IntPtr lParam);
+    [UnmanagedFunctionPointer(CallingConvention.StdCall)]
+    private delegate IntPtr SubclassProcDelegate(IntPtr hwnd, uint uMsg, IntPtr wParam, IntPtr lParam);
 
     #endregion
 

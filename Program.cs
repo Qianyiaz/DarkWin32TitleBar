@@ -14,21 +14,22 @@ var window = Window.Create(WindowOptions.Default with
 });
 
 
-GL? gl = null;
+GL gl = null!;
 window.Load += () =>
 {
     gl = window.CreateOpenGL();
-
     if (OperatingSystem.IsWindowsVersionAtLeast(10, 0, 17763))
         NativeMethods.SystemThemeWatcher.Watch(window.Native!.Win32!.Value.Hwnd);
 };
 
 window.Render += _ =>
-    gl!.Clear(ClearBufferMask.ColorBufferBit);
+{
+    gl.Clear(ClearBufferMask.ColorBufferBit);
+    window.SwapBuffers();
+};
 
 window.Resize += size =>
-    gl!.Viewport(0, 0, (uint)size.X, (uint)size.Y);
+    gl.Viewport(0, 0, (uint)size.X, (uint)size.Y);
 
-window.Closing += () => gl?.Dispose();
-
+window.Closing += () => gl.Dispose();
 window.Run();

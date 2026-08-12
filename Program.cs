@@ -13,7 +13,6 @@ var window = Window.Create(WindowOptions.Default with
     VSync = true
 });
 
-
 GL gl = null!;
 window.Load += () =>
 {

@@ -1,34 +1,26 @@
-﻿using Silk.NET.Maths;
-using Silk.NET.OpenGL;
-using Silk.NET.Windowing;
-using Silk.NET.Windowing.Glfw;
+﻿using Hexa.NET.GLFW;
 
-GlfwWindowing.Use(); // https://dotnet.github.io/Silk.NET/docs/hlu/troubleshooting
-var window = Window.Create(WindowOptions.Default with
+GLFW.Init();
+
+GLFW.WindowHint(GLFW.GLFW_FOCUSED, 1); // Make window focused on start
+GLFW.WindowHint(GLFW.GLFW_RESIZABLE, 1); // Make window resizable
+
+var window = GLFW.CreateWindow(800, 450, "MainWindow", null, null);
+if (window.IsNull)
 {
-    Size = new Vector2D<int>(800, 450),
-    API = GraphicsAPI.Default,
-    Title = "MainWindow",
-    IsEventDriven = true,
-    VSync = true
-});
+    Console.WriteLine("Failed to create GLFW window.");
+    GLFW.Terminate();
+    return;
+}
 
-GL gl = null!;
-window.Load += () =>
-{
-    gl = window.CreateOpenGL();
-    if (OperatingSystem.IsWindowsVersionAtLeast(10, 0, 17763))
-        NativeMethods.SystemThemeWatcher.Watch(window.Native!.Win32!.Value.Hwnd);
-};
+GLFW.MakeContextCurrent(window);
 
-window.Render += _ =>
-{
-    gl.Clear(ClearBufferMask.ColorBufferBit);
-    window.SwapBuffers();
-};
+if (OperatingSystem.IsWindowsVersionAtLeast(10, 0, 17763))
+    NativeMethods.SystemThemeWatcher.Watch(GLFW.GetWin32Window(window));
 
-window.Resize += size =>
-    gl.Viewport(0, 0, (uint)size.X, (uint)size.Y);
+// Main loop
+while (GLFW.WindowShouldClose(window) == 0) GLFW.WaitEvents(); // Just Wait
 
-window.Closing += () => gl.Dispose();
-window.Run();
+// Clean up and terminate GLFW
+GLFW.DestroyWindow(window);
+GLFW.Terminate();
